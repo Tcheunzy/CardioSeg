@@ -1,7 +1,6 @@
 import numpy as np
 import nibabel as nib
 
-
 TYPES = {"ED": int, "ES": int, "NbFrame": int, "Height": float, "Weight": float, "Group": str}
 
 def read_info(patient_dir):
@@ -75,3 +74,15 @@ def load_patient(patient_dir):
         "gt_es": es_img_gt, 
         "spacing": tuple(float(v) for v in ed_img_spacing)                   
         }
+
+def save_preprocessed(patient, output_dir):
+    """Fonction permettant de sauvegarder les images ed et es et masques correspondant prétraités
+      d'un patient avec le spacing associé."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(output_dir/f"{patient["id"]}.npz", 
+                        image_ed=patient["image_ed"], 
+                        image_es=patient["image_es"], 
+                        gt_ed=patient["gt_ed"], 
+                        gt_es=patient["gt_es"], 
+                        spacing=patient["spacing"])
+    

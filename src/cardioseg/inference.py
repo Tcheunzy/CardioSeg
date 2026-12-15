@@ -3,6 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.ndimage import label
 
 from cardioseg.train import build_model
 
@@ -66,3 +67,30 @@ def predict_oof(folds_df, preproc_dir, models_dir, output_dir, device):
                                 pred_ed=pred_ed, pred_es=pred_es)
 
         print(f"Pli {fold} : {len(ids_val)} patients prédits")
+
+def keep_largest_component(mask, classes=(3,)):
+    """Pour chaque classe, ne garde que la plus grande composante connexe 3D.
+
+    Reçoit : un masque (H, W, Z) d'entiers 0 à 3.
+    Renvoie : un masque nettoyé de même forme ; les petits blocs isolés passent à 0.
+    """
+    mask_nettoye = mask.copy()
+
+    for classe in classes:
+        binaire = mask == classe              # True là où il y a cette classe
+
+        if not binaire.any():                 # classe absente : rien à faire
+            continue
+
+        etiquettes, n = label(binaire)        # numérote chaque bloc : 1, 2, 3...
+        if n <= 1:                            # un seul bloc : déjà propre
+            continue
+
+        tailles = np.bincount(etiquettes.ravel())   # nombre de pixels par numéro
+        tailles[0] = 0                              # le fond n'est jamais choisi
+        plus_grand = tailles.argmax()               # numéro du plus gros bloc
+
+        a_effacer = binaire & (etiquettes != plus_grand)   # classe, mais pas le gros bloc
+        mask_nettoye[a_effacer] = 0
+
+    return mask_nettoye

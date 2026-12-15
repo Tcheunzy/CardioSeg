@@ -35,3 +35,45 @@ def show_all_slices(image,mask):
     plt.tight_layout()
     plt.show()
 
+def plot_history(historique, fold=None):
+    """Affiche les courbes d'apprentissage d'un entraînement.
+
+    Args:
+        historique: DataFrame renvoyé par train_fold (une ligne par époque).
+        fold: numéro du pli, pour le titre (facultatif).
+
+    Returns:
+        rien : affiche une figure à trois panneaux (perte, Dice, pas d'apprentissage).
+    """
+    meilleure = historique.loc[historique["dice_moyen"].idxmax()]
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 4.5))
+
+    # 1. Perte d'entraînement
+    axes[0].plot(historique["epoque"], historique["perte"])
+    axes[0].set_title("Perte d'entraînement")
+    axes[0].set_xlabel("Époque")
+
+    # 2. Dice de validation, par structure et moyen
+    for col, nom in [("dice_vd", "VD"), ("dice_myo", "Myocarde"),
+                     ("dice_vg", "VG"), ("dice_moyen", "Moyen")]:
+        style = "--" if col == "dice_moyen" else "-"
+        axes[1].plot(historique["epoque"], historique[col], style, label=nom)
+    axes[1].axvline(meilleure["epoque"], color="gray", linestyle=":",
+                    label=f"Meilleure époque ({int(meilleure['epoque'])})")
+    axes[1].set_ylim(0.7, 1.0)
+    axes[1].set_title("Dice de validation")
+    axes[1].set_xlabel("Époque")
+    axes[1].legend(loc="lower right")
+
+    # 3. Pas d'apprentissage
+    axes[2].plot(historique["epoque"], historique["lr"])
+    axes[2].set_title("Pas d'apprentissage")
+    axes[2].set_xlabel("Époque")
+
+    titre = f"Pli {fold} — " if fold is not None else ""
+    fig.suptitle(f"{titre}meilleur Dice moyen {meilleure['dice_moyen']:.3f} "
+                 f"(VD {meilleure['dice_vd']:.3f}, Myo {meilleure['dice_myo']:.3f}, "
+                 f"VG {meilleure['dice_vg']:.3f})")
+    plt.tight_layout()
+    plt.show()

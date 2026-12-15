@@ -1,0 +1,68 @@
+# src/cardioseg/inference.py
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from cardioseg.train import build_model
+
+def predict_volume(model, volume, device):
+    """Segmente un volume prétraité coupe par coupe.
+
+    Reçoit : le modèle entraîné, un volume (H, W, Z) normalisé, le device.
+    Renvoie : le masque prédit (H, W, Z) en uint8, valeurs 0 à 3.
+    """
+    # 1. Mode évaluation
+    model.eval()
+
+    # 2. Préparer l'entrée : (H, W, Z) -> (Z, 1, H, W)
+    x = torch.from_numpy(volume).float()   # tableau numpy -> tenseur float32
+    x = x.permute(2, 0, 1)                 # (H, W, Z) -> (Z, H, W) : les coupes en premier
+    x = x.unsqueeze(1)                     # (Z, H, W) -> (Z, 1, H, W) : ajout du canal
+    x = x.to(device)                       # sur le même device que le modèle
+
+    # 3. Prédiction sans calcul de gradient
+    with torch.no_grad():
+        logits = model(x)                  # (Z, 4, H, W) : 4 scores par pixel
+
+    # 4. Une classe par pixel : la plus probable
+    pred = logits.argmax(dim=1)            # (Z, H, W), valeurs 0 à 3
+
+    # 5. Retour en numpy, coupes remises en dernier
+    pred = pred.cpu().numpy()              # GPU -> CPU -> numpy
+    pred = np.transpose(pred, (1, 2, 0))   # (Z, H, W) -> (H, W, Z)
+
+    # 6. Entiers, comme gt_ed
+    return pred.astype(np.uint8)
+
+def predict_oof(folds_df, preproc_dir, models_dir, output_dir, device):
+    """Prédit les masques ED et ES de chaque patient avec le modèle
+    du pli où il était en validation (prédictions out-of-fold).
+
+    Reçoit : le tableau des plis (colonnes id, fold), les dossiers des
+             données prétraitées, des modèles et de sortie, le device.
+    Produit : un fichier {pid}.npz par patient (pred_ed, pred_es) dans output_dir.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Boucle extérieure : un modèle par pli, chargé une seule fois
+    for fold in sorted(folds_df["fold"].unique()):
+        model = build_model().to(device)
+        chemin_modele = Path(models_dir) / f"unet_fold{fold}.pt"
+        model.load_state_dict(torch.load(chemin_modele, map_location=device))
+
+        # Les patients de validation de ce pli
+        ids_val = folds_df.loc[folds_df["fold"] == fold, "id"]
+
+        # Boucle intérieure : chaque patient de validation
+        for pid in ids_val:
+            donnees = np.load(Path(preproc_dir) / f"{pid}.npz")
+
+            pred_ed = predict_volume(model, donnees["image_ed"], device)
+            pred_es = predict_volume(model, donnees["image_es"], device)
+
+            np.savez_compressed(output_dir / f"{pid}.npz",
+                                pred_ed=pred_ed, pred_es=pred_es)
+
+        print(f"Pli {fold} : {len(ids_val)} patients prédits")

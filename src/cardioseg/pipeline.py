@@ -80,6 +80,11 @@ def analyze_patient(patient, models, classifier, device):
     # 5. Explication du diagnostic ML
     contributions = explain_prediction(classifier, x, diag_ml)
 
+        # Le deuxième diagnostic le plus probable, et ce qui pousse vers lui
+    ordre = probas.argsort()[::-1]
+    diag_alternatif = classes[ordre[1]]
+    contributions_alternatif = explain_prediction(classifier, x, diag_alternatif)
+
     return {
         "id": patient["id"],
         "image_ed": image_ed, "image_es": image_es,
@@ -93,4 +98,6 @@ def analyze_patient(patient, models, classifier, device):
         "confiance": confiance,
         "a_confirmer": confiance < SEUIL_CONFIANCE,
         "contributions": contributions,
+        "diagnostic_alternatif": diag_alternatif,
+        "contributions_alternatif": contributions_alternatif,
     }

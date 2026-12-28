@@ -1,9 +1,10 @@
 import time
+
 import pandas as pd
 import torch
-from torch.utils.data import DataLoader
-from monai.networks.nets import UNet
 from monai.losses import DiceCELoss
+from monai.networks.nets import UNet
+from torch.utils.data import DataLoader
 
 from cardioseg.data import CardiacSliceDataset, get_train_transforms
 

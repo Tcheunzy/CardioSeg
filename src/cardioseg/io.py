@@ -1,5 +1,5 @@
-import numpy as np
 import nibabel as nib
+import numpy as np
 
 TYPES = {"ED": int, "ES": int, "NbFrame": int, "Height": float, "Weight": float, "Group": str}
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from scipy.ndimage import label, binary_dilation
+from scipy.ndimage import binary_dilation, label
 
 from cardioseg.train import build_model
 

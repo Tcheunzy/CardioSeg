@@ -3,9 +3,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from cardioseg.biomarkers import add_derived_columns, summarize_patient
 from cardioseg.inference import keep_largest_component
 from cardioseg.io import read_info
-from cardioseg.biomarkers import summarize_patient, add_derived_columns
 
 CLASSES = {1: "vd", 2: "myo", 3: "vg"}
 

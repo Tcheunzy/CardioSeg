@@ -1,5 +1,6 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+
 
 def show_slice(image,mask,k):
     """La fonction reçoit une image, son masque, et le numéro de la coupe, fait afficher une figure, ne retourne rien."""

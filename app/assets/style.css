@@ -1,0 +1,205 @@
+/* CardioSeg — pastel mauve theme, light and dark modes.
+   Dash serves every file of app/assets/ automatically. */
+
+:root,
+[data-bs-theme="light"] {
+  --cs-bg: #f6f4fb;
+  --cs-card: #ffffff;
+  --cs-border: #e6e0f2;
+  --cs-text: #2e2a3a;
+  --cs-muted: #7a7390;
+  --cs-primary: #8f80c2;
+  --cs-primary-hover: #7a6ab3;
+  --cs-primary-soft: #ece7f7;
+  --cs-rose: #c4587a;
+  --cs-green: #4f9e7d;
+  --cs-shadow: 0 2px 12px rgba(120, 100, 170, 0.08);
+}
+
+[data-bs-theme="dark"] {
+  --cs-bg: #17151f;
+  --cs-card: #221f2c;
+  --cs-border: #34303f;
+  --cs-text: #e8e4f2;
+  --cs-muted: #a39cb8;
+  --cs-primary: #b3a5e3;
+  --cs-primary-hover: #c6baf0;
+  --cs-primary-soft: #2f2a40;
+  --cs-rose: #ec9ab3;
+  --cs-green: #8fd0b2;
+  --cs-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+body,
+.cs-page {
+  background: var(--cs-bg);
+  color: var(--cs-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+/* Navbar */
+.cs-navbar {
+  background: var(--cs-card) !important;
+  border-bottom: 1px solid var(--cs-border);
+  box-shadow: var(--cs-shadow);
+  padding: 0.7rem 0;
+}
+.cs-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--cs-primary-soft);
+  color: var(--cs-primary);
+  font-size: 1.1rem;
+}
+.cs-brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  color: var(--cs-text);
+}
+.cs-tagline {
+  color: var(--cs-muted);
+  font-size: 0.9rem;
+}
+
+/* Cards */
+.cs-card {
+  background: var(--cs-card);
+  border: 1px solid var(--cs-border);
+  border-radius: 14px;
+  box-shadow: var(--cs-shadow);
+}
+.cs-card-title {
+  font-weight: 600;
+  color: var(--cs-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+  margin-bottom: 0.9rem;
+}
+
+/* Text helpers */
+.cs-muted { color: var(--cs-muted); }
+.cs-overline {
+  color: var(--cs-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.cs-diagnosis {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--cs-text);
+}
+.cs-badge {
+  background: var(--cs-primary-soft) !important;
+  color: var(--cs-primary) !important;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.cs-agree { color: var(--cs-green); font-weight: 600; }
+.cs-disagree { color: var(--cs-rose); font-weight: 600; }
+.cs-disclaimer { color: var(--cs-rose); font-weight: 600; }
+
+/* Buttons */
+.cs-btn {
+  background: var(--cs-primary);
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.cs-btn:hover,
+.cs-btn:focus {
+  background: var(--cs-primary-hover);
+  color: #ffffff;
+}
+[data-bs-theme="dark"] .cs-btn,
+[data-bs-theme="dark"] .cs-btn:hover { color: #17151f; }
+
+/* Progress bar (confidence) */
+.cs-progress {
+  height: 8px;
+  background: var(--cs-primary-soft);
+  border-radius: 6px;
+}
+.cs-progress .progress-bar { background: var(--cs-primary); }
+
+/* Upload zones */
+.cs-upload {
+  border: 2px dashed var(--cs-border);
+  border-radius: 10px;
+  padding: 0.9rem;
+  text-align: center;
+  color: var(--cs-muted);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cs-upload:hover {
+  border-color: var(--cs-primary);
+  background: var(--cs-primary-soft);
+}
+
+/* Tabs */
+.nav-tabs .nav-link { color: var(--cs-muted); }
+.nav-tabs .nav-link.active {
+  color: var(--cs-primary);
+  font-weight: 600;
+  background: var(--cs-card);
+}
+
+/* Biomarker table */
+.cs-table { color: var(--cs-text); --bs-table-bg: transparent; }
+.cs-table th {
+  color: var(--cs-muted);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+.cs-table td.cs-abnormal {
+  color: var(--cs-rose) !important;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Segmentation legend */
+.cs-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Form controls: switch and radio in mauve */
+.form-check-input:checked {
+  background-color: var(--cs-primary);
+  border-color: var(--cs-primary);
+}
+
+/* Dash core components (Dash 4 uses CSS variables): mauve accents,
+   readable dropdown / slider / inputs in both modes */
+html:root {
+  --Dash-Fill-Interactive-Strong: #8f80c2;
+}
+html[data-bs-theme="dark"] {
+  --Dash-Fill-Interactive-Strong: #b3a5e3;
+  --Dash-Fill-Inverse-Strong: #221f2c;
+  --Dash-Text-Primary: #e8e4f2;
+  --Dash-Text-Strong: #f3f0fa;
+  --Dash-Text-Weak: #a39cb8;
+  --Dash-Text-Disabled: #7a7390;
+  --Dash-Stroke-Strong: rgba(230, 225, 245, 0.35);
+  --Dash-Stroke-Weak: rgba(230, 225, 245, 0.12);
+  --Dash-Fill-Interactive-Weak: rgba(230, 225, 245, 0.05);
+  --Dash-Fill-Primary-Hover: rgba(230, 225, 245, 0.06);
+  --Dash-Fill-Primary-Active: rgba(230, 225, 245, 0.1);
+}
+.dash-slider-mark { color: var(--cs-muted); }

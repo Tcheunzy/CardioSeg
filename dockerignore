@@ -1,0 +1,14 @@
+# Ce qui ne doit PAS entrer dans l'image : inutile, lourd ou secret
+.venv/
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+notebooks/
+reports/
+tests/
+*.ipynb
+.env
+.DS_Store
+._*

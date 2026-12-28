@@ -1,11 +1,14 @@
-from sklearn.model_selection import StratifiedKFold
 import numpy as np
 import torch
-from torch.utils.data import Dataset
 from monai.transforms import (
-    Compose, RandRotated, RandZoomd, RandGaussianNoised, RandAdjustContrastd,
+    Compose,
+    RandAdjustContrastd,
+    RandGaussianNoised,
+    RandRotated,
+    RandZoomd,
 )
-
+from sklearn.model_selection import StratifiedKFold
+from torch.utils.data import Dataset
 
 
 def make_folds(df, n_splits=5, seed=42):
@@ -16,7 +19,7 @@ def make_folds(df, n_splits=5, seed=42):
     df_copy["fold"] = -1
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
     col_fold = df_copy.columns.get_loc("fold")    # position de la colonne "fold"
-    for numero_pli, (pos_train, pos_val) in enumerate(skf.split(df_copy, df_copy["groupe"])):
+    for numero_pli, (_pos_train, pos_val) in enumerate(skf.split(df_copy, df_copy["groupe"])):
         df_copy.iloc[pos_val, col_fold] = numero_pli
     return df_copy
 

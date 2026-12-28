@@ -1,5 +1,6 @@
-from scipy.ndimage import zoom
 import numpy as np
+from scipy.ndimage import zoom
+
 
 def resample_inplane(volume, spacing, target_spacing=1.25, is_mask=False):
     """Rééchantillonne un volume dans le plan (x, y) à un spacing cible.

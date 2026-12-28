@@ -1,9 +1,9 @@
 """Chaîne complète d'analyse d'un patient : de l'IRM au diagnostic expliqué."""
 import pandas as pd
 
-from cardioseg.preprocessing import resample_inplane, crop_or_pad, normalize_intensity
-from cardioseg.inference import predict_ensemble, keep_largest_component, uncertainty_score
-from cardioseg.biomarkers import summarize_patient, add_derived_columns, FEATURES
+from cardioseg.biomarkers import FEATURES, add_derived_columns, summarize_patient
+from cardioseg.inference import keep_largest_component, predict_ensemble, uncertainty_score
+from cardioseg.preprocessing import crop_or_pad, normalize_intensity, resample_inplane
 from cardioseg.rules import predict_rules
 
 SEUIL_CONFIANCE = 0.70   # choisi sur la validation croisée
@@ -32,7 +32,7 @@ def explain_prediction(classifier, x, classe):
     lr = classifier.named_steps["logisticregression"]
     z = scaler.transform(x)[0]                       # valeurs standardisées
     k = list(lr.classes_).index(classe)
-    return {f: float(c) for f, c in zip(FEATURES, lr.coef_[k] * z)}
+    return {f: float(c) for f, c in zip(FEATURES, lr.coef_[k] * z, strict=True)}
 
 
 def analyze_patient(patient, models, classifier, device):
@@ -86,7 +86,7 @@ def analyze_patient(patient, models, classifier, device):
         "biomarqueurs": {k: v for k, v in bio.iloc[0].to_dict().items() if k != "groupe"},
         "diagnostic_regles": diag_regles,
         "diagnostic_ml": diag_ml,
-        "probabilites": {c: float(p) for c, p in zip(classes, probas)},
+        "probabilites": {c: float(p) for c, p in zip(classes, probas, strict=True)},
         "confiance": confiance,
         "a_confirmer": confiance < SEUIL_CONFIANCE,
         "contributions": contributions,

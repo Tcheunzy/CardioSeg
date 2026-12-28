@@ -36,6 +36,8 @@ allow_patterns=['unet_fold*.pt', 'classifieur_logreg.joblib'])"
 COPY --chown=user src ./src
 COPY --chown=user app ./app
 COPY --chown=user main.py ./
+COPY --chown=user knowledge/ ./knowledge/
+ENV CARDIOSEG_KNOWLEDGE_DIR=/home/user/app/knowledge
 RUN uv sync --frozen --no-dev
 
 EXPOSE 7860

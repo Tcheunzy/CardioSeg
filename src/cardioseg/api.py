@@ -131,7 +131,10 @@ def predict(
         "info": {"Height": height_cm, "Weight": weight_kg,
                  "NbFrame": None, "ED": None, "ES": None},
     }
-    r = analyzer(patient)
+    try:
+        r = analyzer(patient)
+    except ValueError as e:              # ex. : aucun cœur détecté dans les images
+        raise HTTPException(422, str(e)) from e
 
     return PredictionResponse(
         diagnosis=r["diagnostic_ml"],

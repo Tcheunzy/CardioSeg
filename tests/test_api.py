@@ -91,3 +91,13 @@ def test_predict_fichier_manquant(client):
     r = client.post("/predict", files={"ed_file": ("ed.nii.gz", nifti_bytes())},
                     data={"height_cm": 180, "weight_kg": 80})
     assert r.status_code == 422
+
+
+def test_predict_aucun_coeur_detecte(client):
+    def analyzer_sans_coeur(patient):
+        raise ValueError("No left ventricle detected in the images.")
+
+    api.dependency_overrides[get_analyzer] = lambda: analyzer_sans_coeur
+    r = envoyer(client)
+    assert r.status_code == 422                       # erreur explicite, pas un plantage (500)
+    assert "No left ventricle" in r.json()["detail"]

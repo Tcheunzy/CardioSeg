@@ -52,6 +52,9 @@ def analyze_patient(patient, models, classifier, device):
     pred_es, incert_es = predict_ensemble(models, image_es, device)
     pred_ed = keep_largest_component(pred_ed, classes=(3,))
     pred_es = keep_largest_component(pred_es, classes=(3,))
+    if not ((pred_ed == 3).any() and (pred_es == 3).any()):
+        raise ValueError("No left ventricle detected in the images: check that they are "
+                         "short-axis cardiac MRI frames (ED and ES).")
 
     score_incert = (uncertainty_score(pred_ed, incert_ed)
                     + uncertainty_score(pred_es, incert_es)) / 2

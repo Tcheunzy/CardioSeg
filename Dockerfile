@@ -13,6 +13,9 @@ RUN useradd -m -u 1000 user
 USER user
 WORKDIR /home/user/app
 
+# Dépôt du Hugging Face Hub qui contient les modèles entraînés
+ARG HF_MODEL_REPO=Tcheunzy/cardioseg-models
+
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_CACHE=1 \
@@ -24,11 +27,15 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY --chown=user pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-# 2. Puis le code et les modèles
+# 2. Les modèles, téléchargés depuis le Hub (ils ne sont pas dans git)
+RUN python -c "from huggingface_hub import snapshot_download; \
+snapshot_download(repo_id='${HF_MODEL_REPO}', local_dir='models', \
+allow_patterns=['unet_fold*.pt', 'classifieur_logreg.joblib'])"
+
+# 3. Puis le code
 COPY --chown=user src ./src
 COPY --chown=user app ./app
 COPY --chown=user main.py ./
-COPY --chown=user models ./models
 RUN uv sync --frozen --no-dev
 
 EXPOSE 7860

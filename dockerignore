@@ -8,6 +8,8 @@
 notebooks/
 reports/
 tests/
+models/
+scripts/
 *.ipynb
 .env
 .DS_Store

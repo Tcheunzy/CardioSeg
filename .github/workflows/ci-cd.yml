@@ -9,6 +9,11 @@ on:
     branches: [main]
   pull_request:
 
+# bash avec pipefail : une commande qui échoue dans un pipe fait échouer l'étape
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -65,10 +70,13 @@ jobs:
           img = nib.Nifti1Image(data, np.diag([1.5, 1.5, 10.0, 1.0]))
           open("fake.nii.gz", "wb").write(gzip.compress(img.to_bytes()))
           PY
-          curl -sf -X POST http://localhost:7860/predict \
-            -F ed_file=@fake.nii.gz -F es_file=@fake.nii.gz \
-            -F height_cm=175 -F weight_kg=70 | tee response.json
-          grep -q '"diagnosis"' response.json
+          code=$(curl -s -o response.json -w "%{http_code}" -X POST http://localhost:7860/predict \
+            -F ed_file=@fake.nii.gz -F es_file=@fake.nii.gz -F height_cm=175 -F weight_kg=70)
+          echo "HTTP $code"; cat response.json; echo
+          # Une image aléatoire ne contient pas de cœur. On vérifie que toute la chaîne
+          # (vrais modèles compris) tourne et répond proprement : un diagnostic (200)
+          # ou une erreur explicite (422), mais jamais un plantage (500).
+          if [ "$code" != "200" ] && [ "$code" != "422" ]; then exit 1; fi
       - name: Container logs
         if: always()
         run: docker logs cardioseg || true
